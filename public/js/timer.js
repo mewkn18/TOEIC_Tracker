@@ -1,6 +1,5 @@
 // Đồng hồ học. Giờ tính ở máy chủ, ở đây chỉ hiển thị.
-import { illus } from "./illus.js";
-import { $, SKILL, act, api, dialog, dur, icon, refresh, toast, el } from "./core.js";
+import { $, SKILL, act, api, dialog, dur, icon, refresh, toast, el, pic } from "./core.js";
 
 let started = null, skill = "mixed";
 const now = () => Math.max(0, Math.floor((Date.now() - started) / 1000));
@@ -40,5 +39,5 @@ export async function start(k) {
 export const toggle = act(async () => {
   if (started) { await stop(); refresh(); return; }
   dialog("Bạn học gì bây giờ?", (close) => el("div", { class: "pick" }, ["listening", "reading", "vocab", "test", "review", "mixed"].map((k) =>
-    el("button", { type: "button", class: k, onclick: act(async () => { await start(k); close(); }) }, illus(k), SKILL[k]))));
+    el("button", { type: "button", class: k, onclick: act(async () => { await start(k); close(); }) }, pic(k), SKILL[k]))));
 });

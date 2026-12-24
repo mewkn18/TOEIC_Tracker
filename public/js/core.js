@@ -22,6 +22,8 @@ const ICONS = {
   sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
   edit: '<path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19z"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>',
   next: '<path d="m9 5 7 7-7 7"/>', alert: '<path d="M12 6v7.5M12 18v.01"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', whole: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  locate: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5"/>',
   close: '<path d="m5 5 14 14M19 5 5 19"/>', check: '<path d="m4 12.5 5 5L20 6.5"/>',
 };
 export const icon = (n) => fromSvg(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`);
@@ -30,6 +32,9 @@ export const logo = () => fromSvg('<svg viewBox="0 0 64 64" aria-hidden="true"><
 export const SKILL = {
   listening: "Nghe", reading: "Đọc", vocab: "Từ vựng", test: "Làm đề", review: "Chữa bài", mixed: "Tự học",
 };
+
+// Ảnh minh họa dùng chung cho toàn app (public/photos). Đổi ảnh: thay file cùng tên.
+export const pic = (n, cls = "") => el("div", { class: "pic " + cls }, el("img", { src: `/photos/${n}.webp`, alt: "", width: 1120, height: 800, decoding: "async" }));
 
 /* Gọi máy chủ */
 export class ApiError extends Error { constructor(m, s) { super(m); this.status = s; } }

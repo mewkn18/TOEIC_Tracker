@@ -1,6 +1,5 @@
 // Khởi động app: đăng nhập, menu, chuyển trang.
-import { illus } from "./illus.js";
-import { $, act, api, el, field, icon, logo } from "./core.js";
+import { $, act, api, el, field, icon, logo, pic } from "./core.js";
 import { homePage, mistakePage, missing, planPage, scorePage, settingsPage, statsPage } from "./pages.js";
 import { openSearch, wordsPage } from "./words.js";
 import { sync, toggle } from "./timer.js";
@@ -45,7 +44,7 @@ function login(msg = "") {
   document.querySelectorAll("dialog").forEach((d) => d.remove());
   $("top").hidden = $("foot").hidden = true;
   const err = el("p", { class: "err", role: "alert" }, msg), key = el("input", { type: "password", name: "key", required: true, autocomplete: "current-password" });
-  main.replaceChildren(el("div", { class: "login" }, el("div", { class: "pic" }, illus("listening")),
+  main.replaceChildren(el("div", { class: "login" }, pic("reading"),
     el("form", { onsubmit: act(async () => { err.textContent = ""; try { await api("login", "POST", { key: key.value }); } catch (e) { err.textContent = e.message; key.select(); return; } await enter(); }) },
       el("h1", {}, "Vào học TOEIC"), el("p", {}, "Nhập mã riêng của bạn. Máy này sẽ nhớ, lần sau không phải nhập lại."), field("Mã (APP_KEY)", key), err, el("button", { class: "btn" }, "Vào học"))));
 }
