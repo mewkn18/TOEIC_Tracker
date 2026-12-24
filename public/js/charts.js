@@ -23,8 +23,8 @@ export function minutesChart(daily, goal) {
   g.append(s("line", { x1: L, x2: W, y1: B, y2: B, stroke: "#767676" }), s("line", { x1: L, x2: W, y1: y(goal), y2: y(goal), stroke: "#767676", "stroke-dasharray": "4 4" }),
     s("text", { x: 0, y: y(goal) + 4 }, String(goal)), s("text", { x: 0, y: B + 4 }, "0"));
   daily.forEach((d, i) => {
-    const x = L + i * step + (step - w) / 2, h = B - y(d.minutes), r = Math.min(4, h);
-    if (h > 0) g.append(s("path", { d: `M${x} ${B}V${B - h + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${B}z`, fill: "#000" }));
+    const x = L + i * step + (step - w) / 2, h = B - y(d.minutes), r = Math.min(6, h);
+    if (h > 0) g.append(s("path", { d: `M${x} ${B}V${B - h + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${B}z`, fill: "#3b5fe0" }));
     if (daily.length <= 14 ? (W > 400 || i % 2 === daily.length % 2 ^ 1) : i % 5 === 0) g.append(s("text", { x: x + w / 2, y: H - 6, "text-anchor": "middle" }, dm(d.day)));
     const hit = s("rect", { x: L + i * step, y: T, width: step, height: B - T, fill: "transparent" });
     g.append(hit); hits.push([hit, x + w / 2, Math.max(28, y(d.minutes)), `${dayName(d.day)} ${dm(d.day)}: ${dur(d.minutes)}`]);
@@ -38,9 +38,9 @@ export function scoreChart(scores, target) {
   const g = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Điểm thi thử qua các lần" }), hits = [];
   for (const v of [400, 600, 800, 990]) if (v > lo) g.append(s("line", { x1: L, x2: W, y1: y(v), y2: y(v), stroke: "#e4e4e4" }), s("text", { x: 0, y: y(v) + 4 }, String(v)));
   g.append(s("line", { x1: L, x2: W, y1: y(target), y2: y(target), stroke: "#000", "stroke-dasharray": "4 4" }), s("text", { x: W, y: y(target) - 6, "text-anchor": "end", class: "v" }, `Mục tiêu ${target}`));
-  g.append(s("polyline", { points: scores.map((p, i) => `${x(i)},${y(p.total)}`).join(" "), fill: "none", stroke: "#d9001b", "stroke-width": 2 }));
+  g.append(s("polyline", { points: scores.map((p, i) => `${x(i)},${y(p.total)}`).join(" "), fill: "none", stroke: "#3b5fe0", "stroke-width": 3, "stroke-linejoin": "round" }));
   scores.forEach((p, i) => {
-    g.append(s("circle", { cx: x(i), cy: y(p.total), r: 5, fill: "#d9001b", stroke: "#fff", "stroke-width": 2 }));
+    g.append(s("circle", { cx: x(i), cy: y(p.total), r: 5, fill: "#3b5fe0", stroke: "#fff", "stroke-width": 2 }));
     if (i === scores.length - 1) g.append(s("text", { x: x(i), y: y(p.total) + 22, "text-anchor": "middle", class: "v" }, String(p.total)));
     if (i === 0 || i === scores.length - 1) g.append(s("text", { x: x(i), y: H - 6, "text-anchor": "middle" }, dm(p.taken_on)));
     const hit = s("circle", { cx: x(i), cy: y(p.total), r: 18, fill: "transparent" });
@@ -51,5 +51,5 @@ export function scoreChart(scores, target) {
 
 export const skillBars = (rows) => {
   const max = Math.max(...rows.map((r) => r.minutes), 1);
-  return el("div", { class: "hbar" }, rows.flatMap((r) => [el("span", {}, SKILL[r.skill] ?? r.skill), el("i", { class: r.skill, style: `width:${(r.minutes / max) * 100}%` + (["review", "mixed"].includes(r.skill) ? ";background:#767676" : "") }), el("span", { class: "num" }, dur(r.minutes))]));
+  return el("div", { class: "hbar" }, rows.flatMap((r) => [el("span", {}, SKILL[r.skill] ?? r.skill), el("i", { class: r.skill, style: `width:${(r.minutes / max) * 100}%` }), el("span", { class: "num" }, dur(r.minutes))]));
 };

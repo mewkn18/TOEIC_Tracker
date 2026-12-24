@@ -1,4 +1,5 @@
 // Đồng hồ học. Giờ tính ở máy chủ, ở đây chỉ hiển thị.
+import { illus } from "./illus.js";
 import { $, SKILL, act, api, dialog, dur, icon, refresh, toast, el } from "./core.js";
 
 let started = null, skill = "mixed";
@@ -14,7 +15,7 @@ function paint(full) {
   const b = $("timer");
   if (!b) return;
   if (full) {
-    b.className = "tool" + (started ? " live" : "");
+    b.className = "tool time" + (started ? " live" : "");
     b.replaceChildren(icon("clock"), el("span", { class: "txt num" }, started ? "" : "Bấm giờ học"));
     b.setAttribute("aria-label", started ? `Đang học ${SKILL[skill]}. Bấm để dừng` : "Bấm giờ học");
   }
@@ -34,10 +35,10 @@ export async function start(k) {
   if (started && skill !== k) await stop();
   const s = await api("timer/start", "POST", { skill: k });
   set({ running: true, session: s });
-  toast(`Đang tính giờ ${SKILL[k].toLowerCase()}. Bấm đồng hồ ở menu để dừng.`);
+  toast(`Đang tính giờ ${SKILL[k].toLowerCase()}. Bấm nút đỏ để dừng.`);
 }
 export const toggle = act(async () => {
   if (started) { await stop(); refresh(); return; }
   dialog("Bạn học gì bây giờ?", (close) => el("div", { class: "pick" }, ["listening", "reading", "vocab", "test", "review", "mixed"].map((k) =>
-    el("button", { type: "button", class: k, onclick: act(async () => { await start(k); close(); }) }, SKILL[k]))));
+    el("button", { type: "button", class: k, onclick: act(async () => { await start(k); close(); }) }, illus(k), SKILL[k]))));
 });

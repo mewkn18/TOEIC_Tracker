@@ -1,5 +1,6 @@
 // Từ vựng: tra từ, phát âm, sổ từ, ôn thẻ, trắc nghiệm.
 import { act, api, confirmBox, dialog, el, field, icon, refresh, tabs, toast } from "./core.js";
+import { illus } from "./illus.js";
 import { SYNONYMS } from "./synonyms.js";
 
 /* ---- Phát âm ---- */
@@ -13,7 +14,7 @@ const lookup = (w) => {
   return cache.get(k);
 };
 function speak(w) {
-  if (!("speechSynthesis" in window)) return toast("Từ này chưa có giọng đọc.");
+  if (!("speechSynthesis" in window)) return toast("Từ này chưa có giọng đọc.", true);
   const u = new SpeechSynthesisUtterance(w); u.lang = "en-US"; u.rate = 0.9;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
@@ -46,6 +47,7 @@ export function dictPanel(autofocus) {
         el("a", { class: "link", href: d.links.oxford, target: "_blank", rel: "noopener" }, "Mở Oxford")),
       d.audio.length > 0 && el("p", { class: "soft" }, "Âm thanh: " + [...new Set(d.audio.map((a) => a.source))].join(", "))));
   };
+  out.append(el("div", { style: "max-width:280px;margin:18px auto 0" }, illus("search")));
   return el("div", {}, el("form", { class: "row", style: "flex-wrap:nowrap", role: "search", onsubmit: act(async () => {
     out.replaceChildren(el("p", { class: "soft", style: "margin-top:22px" }, "Đang tra…"));
     try { show(await lookup(input.value)); } catch (e) { out.replaceChildren(el("p", { class: "err", style: "margin-top:22px" }, e.message)); }
@@ -70,7 +72,7 @@ async function notebook() {
   const box = el("div");
   const draw = async (q) => {
     const rows = await api("vocab?limit=500&q=" + encodeURIComponent(q));
-    if (!rows.length) return box.replaceChildren(el("div", { class: "empty" }, el("h2", {}, q ? "Không có từ nào khớp" : "Sổ từ đang trống"),
+    if (!rows.length) return box.replaceChildren(el("div", { class: "empty" }, illus(q ? "search" : "vocab"), el("h2", {}, q ? "Không có từ nào khớp" : "Sổ từ đang trống"),
       el("p", {}, q ? "Thử tìm bằng nghĩa tiếng Việt, hoặc thêm từ này vào sổ." : "Thêm từ gặp trong bài học hôm nay. Mỗi từ sẽ tự quay lại đúng lúc bạn sắp quên."),
       el("button", { class: "btn", type: "button", onclick: addWord }, "Thêm từ mới")));
     box.replaceChildren(el("p", { class: "soft", style: "margin-bottom:12px" }, `${rows.length} từ`), el("ul", { class: "list" }, rows.map((v) => el("li", {},
@@ -80,7 +82,7 @@ async function notebook() {
         el("button", { class: "icon", type: "button", "aria-label": "Xóa " + v.word, onclick: act(async () => { if (await confirmBox(`Xóa "${v.word}"?`, "Từ và lịch ôn của nó sẽ mất.", "Xóa từ")) { await api("vocab/" + v.id, "DELETE"); toast("Đã xóa."); refresh(); } }) }, icon("trash")))))));
   };
   let t, turn = 0;
-  const s = el("input", { type: "search", "aria-label": "Tìm trong sổ từ", placeholder: "Tìm từ hoặc nghĩa", oninput: () => { clearTimeout(t); const n = ++turn; t = setTimeout(() => n === turn && draw(s.value.trim()).catch((e) => toast(e.message)), 250); } });
+  const s = el("input", { type: "search", "aria-label": "Tìm trong sổ từ", placeholder: "Tìm từ hoặc nghĩa", oninput: () => { clearTimeout(t); const n = ++turn; t = setTimeout(() => n === turn && draw(s.value.trim()).catch((e) => toast(e.message, true)), 250); } });
   await draw("");
   return el("div", {}, el("div", { class: "row", style: "flex-wrap:nowrap;margin-bottom:22px" }, s, el("button", { class: "btn", type: "button", style: "flex:none", onclick: addWord }, "Thêm từ")), box);
 }
@@ -90,12 +92,12 @@ async function review() {
   const cards = await api("vocab/due?limit=200");
   const total = cards.length;
   const box = el("div", { class: "narrow" });
-  if (!total) return el("div", { class: "empty narrow" }, el("h2", {}, "Không có từ nào cần ôn"), el("p", {}, "Thêm từ mới, hoặc quay lại vào ngày mai."), el("a", { class: "btn", href: "#/tu-vung/so-tu" }, "Mở sổ từ"));
+  if (!total) return el("div", { class: "empty narrow" }, illus("rest"), el("h2", {}, "Không có từ nào cần ôn"), el("p", {}, "Thêm từ mới, hoặc quay lại vào ngày mai."), el("a", { class: "btn", href: "#/tu-vung/so-tu" }, "Mở sổ từ"));
   const G = [["again", "Quên"], ["hard", "Hơi khó"], ["good", "Nhớ"], ["easy", "Quá dễ"]];
   let left = total;
   const next = () => {
     const v = cards[0];
-    if (!v) return box.replaceChildren(el("div", { class: "empty" }, el("h2", {}, `Đã ôn xong ${total} từ`), el("p", {}, "Từ nào quên sẽ gặp lại vào ngày mai."), el("a", { class: "btn", href: "#/tu-vung/trac-nghiem" }, "Làm trắc nghiệm")));
+    if (!v) return box.replaceChildren(el("div", { class: "empty" }, illus("win"), el("h2", {}, `Đã ôn xong ${total} từ`), el("p", {}, "Từ nào quên sẽ gặp lại vào ngày mai."), el("a", { class: "btn", href: "#/tu-vung/trac-nghiem" }, "Làm trắc nghiệm")));
     let open = false;
     const back = el("div", { style: "display:grid;gap:8px;justify-items:center" });
     const foot = el("div");
@@ -123,20 +125,20 @@ async function quiz() {
   let qs;
   try { qs = await api("vocab/quiz?n=10"); } catch (e) {
     if (e.status !== 409) throw e;
-    return el("div", { class: "empty narrow" }, el("h2", {}, "Chưa đủ từ để làm trắc nghiệm"), el("p", {}, "Cần ít nhất 4 từ có nghĩa khác nhau trong sổ."), el("button", { class: "btn", type: "button", onclick: addWord }, "Thêm từ mới"));
+    return el("div", { class: "empty narrow" }, illus("vocab"), el("h2", {}, "Chưa đủ từ để làm trắc nghiệm"), el("p", {}, "Cần ít nhất 4 từ có nghĩa khác nhau trong sổ."), el("button", { class: "btn", type: "button", onclick: addWord }, "Thêm từ mới"));
   }
   const box = el("div", { class: "narrow" }), wrong = [];
   let i = 0;
   const next = () => {
     const q = qs[i];
-    if (!q) return box.replaceChildren(el("div", { class: "empty" }, el("h2", {}, `Đúng ${qs.length - wrong.length} trên ${qs.length} câu`),
+    if (!q) return box.replaceChildren(el("div", { class: "empty" }, illus(wrong.length > qs.length / 2 ? "review" : "win"), el("h2", {}, `Đúng ${qs.length - wrong.length} trên ${qs.length} câu`),
       wrong.length ? el("div", {}, el("p", {}, "Các từ sai, ngày mai sẽ ôn lại:"), el("ul", {}, wrong.map((w) => el("li", {}, el("b", {}, w.word), ": " + w.answer)))) : el("p", {}, "Không sai câu nào."),
       el("button", { class: "btn", type: "button", onclick: refresh }, "Làm lượt mới")));
     const more = el("button", { class: "btn", type: "button", hidden: true, style: "margin-top:16px", onclick: () => { i++; next(); } }, i + 1 < qs.length ? "Câu tiếp" : "Xem kết quả");
     const opts = q.options.map((o, n) => el("button", { type: "button", onclick: (e) => {
       const ok = o === q.answer;
       opts.forEach((b, m) => { b.disabled = true; if (q.options[m] === q.answer) b.classList.add("ok"); });
-      if (!ok) { e.currentTarget.classList.add("no"); wrong.push(q); api(`vocab/${q.id}/review`, "POST", { grade: "again" }).catch((x) => toast(x.message)); }
+      if (!ok) { e.currentTarget.classList.add("no"); wrong.push(q); api(`vocab/${q.id}/review`, "POST", { grade: "again" }).catch((x) => toast(x.message, true)); }
       res.textContent = ok ? "Đúng." : `Sai. Đáp án: ${q.answer}`;
       more.hidden = false; more.focus();
     } }, el("i", {}, "ABCD"[n]), o));
@@ -151,7 +153,7 @@ async function quiz() {
 const synonyms = () => el("div", {}, SYNONYMS.map(([g, list]) => el("section", { style: "margin-bottom:36px" }, el("h2", { style: "margin-bottom:12px" }, g),
   el("ul", { class: "syn" }, list.map(([w, s]) => el("li", {}, el("p", { class: "word" }, w), el("p", {}, s.join(", "))))))));
 
-const SUB = { "on-the": review, "so-tu": notebook, "trac-nghiem": quiz, "tra-tu": () => dictPanel(), "dong-nghia": synonyms };
+const SUB = { "on-the": review, "so-tu": notebook, "trac-nghiem": quiz, "tra-tu": () => el("div", { class: "narrow" }, dictPanel()), "dong-nghia": synonyms };
 export async function wordsPage(sub = "on-the") {
   const fn = SUB[sub] ?? review;
   return el("div", { class: "wrap page-top" }, el("h1", {}, "Từ vựng"),

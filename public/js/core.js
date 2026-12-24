@@ -1,4 +1,4 @@
-// Hàm dùng chung: tạo phần tử, gọi API, biểu tượng, hình minh họa.
+// Hàm dùng chung: tạo phần tử, gọi API, biểu tượng, thông báo, hộp thoại.
 export const $ = (id) => document.getElementById(id);
 
 export function el(tag, props = {}, ...kids) {
@@ -21,48 +21,15 @@ const ICONS = {
   gear: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
   sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
   edit: '<path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19z"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>',
+  next: '<path d="m9 5 7 7-7 7"/>', alert: '<path d="M12 6v7.5M12 18v.01"/>',
   close: '<path d="m5 5 14 14M19 5 5 19"/>', check: '<path d="m4 12.5 5 5L20 6.5"/>',
 };
-export const icon = (n) => fromSvg(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${ICONS[n]}</svg>`);
-export const logo = () => fromSvg('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="5"><circle cx="16" cy="16" r="11"/><circle cx="48" cy="48" r="11"/><circle cx="16" cy="48" r="11"/></g><circle cx="48" cy="16" r="13.5" fill="#d9001b"/></svg>');
+export const icon = (n) => fromSvg(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`);
+export const logo = () => fromSvg('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#3350cc" stroke-width="5"><circle cx="16" cy="16" r="11"/><circle cx="48" cy="48" r="11"/><circle cx="16" cy="48" r="11"/></g><circle cx="48" cy="16" r="13.5" fill="#f26d6d"/></svg>');
 
 export const SKILL = {
   listening: "Nghe", reading: "Đọc", vocab: "Từ vựng", test: "Làm đề", review: "Chữa bài", mixed: "Tự học",
 };
-
-/* Hình minh họa riêng cho từng bài, sinh ra từ mã bài nên mỗi bài một hình cố định. */
-function rng(seed) {
-  let h = 2166136261;
-  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
-}
-export function art(skill, seed = "x") {
-  const r = rng(seed + skill);
-  let s = "";
-  if (skill === "listening") { // sóng âm
-    for (let i = 0; i < 19; i++) {
-      const h = 24 + r() * 190 * Math.sin(((i + 1) / 20) * Math.PI);
-      s += `<rect x="${31 + i * 18}" y="${150 - h / 2}" width="9" height="${h}" fill="currentColor"/>`;
-    }
-  } else if (skill === "reading") { // đoạn văn có một dòng được tô
-    const mark = 2 + Math.floor(r() * 5);
-    for (let i = 0; i < 8; i++) {
-      const w = i === 7 ? 120 : 210 + r() * 70;
-      if (i === mark) s += `<rect x="52" y="${46 + i * 27}" width="${w + 16}" height="24" fill="#fff"/>`;
-      s += `<rect x="60" y="${54 + i * 27}" width="${w}" height="8" fill="currentColor"/>`;
-    }
-  } else if (skill === "vocab") { // chồng thẻ từ
-    const a = 5 + r() * 9, letter = "ABCDEFGHKLMNPRSTVW"[Math.floor(r() * 18)];
-    s = `<g transform="rotate(${-a} 200 150)"><rect x="110" y="70" width="180" height="150" fill="none" stroke="currentColor" stroke-width="3"/></g>
-      <g transform="rotate(${a / 2} 200 150)"><rect x="110" y="75" width="180" height="150" fill="#fff"/><text x="200" y="183" text-anchor="middle" font-size="96" font-weight="700" fill="#0b7a54" font-family="Hanken,sans-serif">${letter}${letter.toLowerCase()}</text></g>`;
-  } else { // phiếu trả lời
-    for (let y = 0; y < 6; y++) {
-      const pick = Math.floor(r() * 4);
-      for (let x = 0; x < 4; x++) s += `<circle cx="${104 + x * 64}" cy="${40 + y * 44}" r="15" fill="${x === pick ? "currentColor" : "none"}" stroke="currentColor" stroke-width="3"/>`;
-    }
-  }
-  return fromSvg(`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${s}</svg>`);
-}
 
 /* Gọi máy chủ */
 export class ApiError extends Error { constructor(m, s) { super(m); this.status = s; } }
@@ -80,9 +47,13 @@ export async function api(path, method = "GET", data) {
 }
 
 let toastTimer;
-export function toast(msg) {
-  $("toast").replaceChildren(el("div", {}, msg));
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").replaceChildren(), 4000);
+export function toast(msg, bad = false) {
+  const box = $("toast"), hide = () => { clearTimeout(toastTimer); box.replaceChildren(); if (box.matches(":popover-open")) box.hidePopover(); };
+  hide();
+  box.append(el("div", { class: "toast" + (bad ? " bad" : "") }, el("span", { class: "dot" }, icon(bad ? "alert" : "check")), el("p", {}, msg),
+    el("button", { class: "icon", type: "button", "aria-label": "Đóng thông báo", onclick: hide }, icon("close"))));
+  box.showPopover?.(); // luôn nằm trên cùng, kể cả khi đang mở hộp thoại
+  toastTimer = setTimeout(hide, bad ? 8000 : 5000);
 }
 // Bọc hành động: khóa nút khi đang chạy, báo lỗi nếu hỏng.
 export const act = (fn) => async (e) => {
@@ -91,7 +62,7 @@ export const act = (fn) => async (e) => {
   const btn = form ? form.querySelector("[type=submit],button:not([type])") : e?.currentTarget;
   if (btn?.disabled) return;
   if (btn && "disabled" in btn) btn.disabled = true;
-  try { await fn(e, form); } catch (err) { toast(err.message); } finally { if (btn && "disabled" in btn) btn.disabled = false; }
+  try { await fn(e, form); } catch (err) { toast(err.message, true); } finally { if (btn && "disabled" in btn) btn.disabled = false; }
 };
 export const refresh = () => window.dispatchEvent(new Event("refresh"));
 

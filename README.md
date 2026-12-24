@@ -38,7 +38,7 @@ npm run dev
 
 ## Giao diện
 
-Nằm trong `public/`: `app.css` là màu, chữ, bố cục; `js/pages.js` là các trang; `js/words.js` là phần từ vựng. Không cần bước build, sửa file rồi đẩy lên GitHub là web tự cập nhật.
+Nằm trong `public/`: `app.css` là màu, chữ, bố cục; `js/pages.js` là các trang; `js/words.js` là phần từ vựng; `js/illus.js` là tranh minh họa SVG. Không cần bước build, sửa file rồi đẩy lên GitHub là web tự cập nhật.
 
 Font: Hanken Grotesk, giấy phép SIL OFL (`public/fonts/OFL.txt`).
 

@@ -1,5 +1,6 @@
 // Khởi động app: đăng nhập, menu, chuyển trang.
-import { $, act, api, art, el, field, icon, logo } from "./core.js";
+import { illus } from "./illus.js";
+import { $, act, api, el, field, icon, logo } from "./core.js";
 import { homePage, mistakePage, missing, planPage, scorePage, settingsPage, statsPage } from "./pages.js";
 import { openSearch, wordsPage } from "./words.js";
 import { sync, toggle } from "./timer.js";
@@ -29,22 +30,22 @@ async function render(moved) {
 function shell() {
   $("top").replaceChildren(el("div", { class: "bar" }, el("a", { class: "logo", href: "#/" }, logo(), "TOEIC Tracker"),
     el("nav", { class: "nav", "aria-label": "Menu chính" }, NAV.map(([h, t]) => el("a", { href: "#/" + h }, t))),
-    el("div", { class: "tools" }, el("button", { class: "tool", type: "button", "aria-label": "Tra từ", onclick: openSearch }, icon("search"), el("span", { class: "txt" }, "Tra từ")),
-      el("button", { class: "tool", type: "button", id: "timer", onclick: toggle }), el("a", { class: "tool", href: "#/cai-dat", "aria-label": "Cài đặt" }, icon("gear")))));
+    el("div", { class: "tools" }, el("div", { class: "quick" }, el("button", { class: "tool find", type: "button", onclick: openSearch }, icon("search"), "Tra từ"),
+      el("button", { class: "tool time", type: "button", id: "timer", onclick: toggle })), el("a", { class: "tool set", href: "#/cai-dat", "aria-label": "Cài đặt" }, icon("gear")))));
   $("foot").replaceChildren(el("div", { class: "wrap" }, NAV.map(([h, t]) => el("a", { class: "link", href: "#/" + h }, t)), el("a", { class: "link", href: "#/cai-dat" }, "Cài đặt")));
   $("top").hidden = $("foot").hidden = false;
 }
 
 async function enter() {
   if (inside) return;
-  inside = true; shell(); sync(); await render(true);
+  inside = true; document.body.classList.add("in"); shell(); sync(); await render(true);
 }
 function login(msg = "") {
-  inside = false; turn++;
+  inside = false; turn++; document.body.classList.remove("in");
   document.querySelectorAll("dialog").forEach((d) => d.remove());
   $("top").hidden = $("foot").hidden = true;
   const err = el("p", { class: "err", role: "alert" }, msg), key = el("input", { type: "password", name: "key", required: true, autocomplete: "current-password" });
-  main.replaceChildren(el("div", { class: "login" }, el("div", { class: "side art" }, art("test", "login")),
+  main.replaceChildren(el("div", { class: "login" }, el("div", { class: "pic" }, illus("listening")),
     el("form", { onsubmit: act(async () => { err.textContent = ""; try { await api("login", "POST", { key: key.value }); } catch (e) { err.textContent = e.message; key.select(); return; } await enter(); }) },
       el("h1", {}, "Vào học TOEIC"), el("p", {}, "Nhập mã riêng của bạn. Máy này sẽ nhớ, lần sau không phải nhập lại."), field("Mã (APP_KEY)", key), err, el("button", { class: "btn" }, "Vào học"))));
 }
