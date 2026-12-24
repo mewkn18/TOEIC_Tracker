@@ -1,0 +1,22 @@
+{
+  "name": "toeic-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend app tự học TOEIC (Hono + Postgres), chạy được trên Vercel và Netlify",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --env-file=.env scripts/dev.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "hono": "^5.0.5",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@hono/node-server": "^2.1.13"
+  }
+}
