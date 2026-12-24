@@ -1,4 +1,5 @@
 // Lộ trình, đồng hồ học, thống kê, trang tổng quan, cài đặt.
+import { WEEKS } from "../plan-data.js";
 import { SKILLS, addDays, body, bool, day, fail, int, oneOf, paramId, queryInt, text, vnDay } from "../util.js";
 
 const IDLE_LIMIT_MS = 4 * 3600 * 1000; // quên bấm dừng quá 4 giờ thì chỉ tính tới lần cuối còn thấy app mở
@@ -24,10 +25,13 @@ export function mountStudy(app, { db, now }) {
     return c.json(await db.all(
       "select * from plan_tasks where ($1::int is null or week = $1) order by day, id", [week]));
   });
-  app.get("/api/plan/summary", async (c) => c.json(await db.all(
+  app.get("/api/plan/summary", async (c) => c.json((await db.all(
     `select phase, week, min(day) as start_day, max(day) as end_day,
        count(*)::int as total, count(*) filter (where done)::int as done
-     from plan_tasks group by phase, week order by week`)));
+     from plan_tasks group by phase, week order by week`)).map((r) => {
+    const w = WEEKS.find((x) => x.w === r.week);
+    return { ...r, focus: w?.focus ?? "", topic: w?.topic ?? "", light: !!w?.light };
+  })));
   app.patch("/api/plan/:id", async (c) => {
     const b = await body(c);
     const row = await db.one("select * from plan_tasks where id = $1", [c.req.param("id")]);
@@ -74,7 +78,7 @@ export function mountStudy(app, { db, now }) {
 
   /* ---- Phiên học: ghi tay, sửa, xóa ---- */
   app.get("/api/sessions", async (c) => c.json(await db.all(
-    "select * from sessions where ended_at is not null order by started_at desc limit $1", [queryInt(c, "limit", 50, 1, 500)])));
+    "select * from sessions where ended_at is not null order by day desc, started_at desc, id desc limit $1", [queryInt(c, "limit", 50, 1, 500)])));
   app.post("/api/sessions", async (c) => {
     const b = await body(c);
     const d = b.day == null ? vnDay(now()) : day(b.day, "day");

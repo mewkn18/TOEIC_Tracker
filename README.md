@@ -1,6 +1,6 @@
-# TOEIC Web: backend
+# TOEIC Tracker
 
-Backend cho app tự học TOEIC cá nhân: lộ trình 28 tuần, đồng hồ học, sổ từ có ôn ngắt quãng, tra từ kèm giọng đọc, điểm thi thử, sổ lỗi sai.
+App tự học TOEIC cá nhân: lộ trình 28 tuần, đồng hồ học, sổ từ có ôn ngắt quãng, tra từ kèm giọng đọc, điểm thi thử, sổ lỗi sai.
 
 - **Code:** JavaScript, Hono, chạy được trên Vercel và Netlify
 - **Database:** Postgres trên Neon (gói miễn phí). Bảng và lộ trình tự tạo ở lần chạy đầu
@@ -12,7 +12,7 @@ Backend cho app tự học TOEIC cá nhân: lộ trình 28 tuần, đồng hồ 
 2. **Neon** (neon.com): tạo project, chọn vùng Singapore. Bấm *Connect*, bật *Connection pooling*, copy chuỗi `postgresql://...`.
 3. **Vercel** (vercel.com): *Add New > Project*, chọn repository. Mở *Environment Variables*, thêm `DATABASE_URL` (chuỗi ở bước 2) và `APP_KEY` (mã tự đặt, từ 12 ký tự). Bấm *Deploy*.
    Dùng **Netlify** thì chọn *Add new project > Import an existing project*, thêm hai biến như trên rồi deploy.
-4. Mở địa chỉ web vừa có, nhập `APP_KEY`. Trang kiểm tra báo "Backend chạy tốt" là xong.
+4. Mở địa chỉ web vừa có, nhập `APP_KEY`. Vào được trang "Hôm nay" là xong.
 
 Sửa biến môi trường sau khi đã deploy thì phải deploy lại mới có tác dụng.
 
@@ -35,6 +35,12 @@ npm install
 npm test
 npm run dev
 ```
+
+## Giao diện
+
+Nằm trong `public/`: `app.css` là màu, chữ, bố cục; `js/pages.js` là các trang; `js/words.js` là phần từ vựng. Không cần bước build, sửa file rồi đẩy lên GitHub là web tự cập nhật.
+
+Font: Hanken Grotesk, giấy phép SIL OFL (`public/fonts/OFL.txt`).
 
 ## Sửa lộ trình
 
