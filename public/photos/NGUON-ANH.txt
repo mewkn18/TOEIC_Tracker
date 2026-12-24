@@ -1,0 +1,9 @@
+Ảnh từ Unsplash, giấy phép Unsplash (dùng miễn phí): https://unsplash.com/license
+Lấy qua bộ sưu tập https://github.com/ServiceStack/images, đã cắt và thu nhỏ.
+win: photo-1475241404975-c3ae90fdd9e6
+rest: photo-1507980062492-714282f31ee0
+reading: photo-1488190211105-8b0e65b80b4e
+test: photo-1432821579285-1b649e5b1ce3
+vocab: photo-1510861320402-285a6c7639ea
+listening: photo-1422207134147-65fb81f59e38
+review: photo-1506440905961-0ab11f2ed5bc

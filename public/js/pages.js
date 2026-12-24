@@ -4,6 +4,9 @@ import { illus, road } from "./illus.js";
 import { minutesChart, scoreChart, skillBars } from "./charts.js";
 import { start } from "./timer.js";
 
+// Ảnh thật ở khung lớn (public/photos). Đổi ảnh: thay file cùng tên.
+const photo = (n) => el("div", { class: "pic" }, el("img", { class: "photo", src: `/photos/${n}.webp`, alt: "", decoding: "async" }));
+
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 const MILES = [["2027-02-27", 550], ["2027-04-03", 650], ["2027-05-08", 720], ["2027-06-12", 790]];
 export const name = { get: () => { try { return localStorage.getItem("name") ?? "Thịnh"; } catch { return "Thịnh"; } }, set: (v) => { try { localStorage.setItem("name", v); } catch {} } };
@@ -33,12 +36,12 @@ export async function homePage() {
     hero = el("section", { class: "hero " + next.skill }, el("div", { class: "say" }, el("p", {}, hi + (left === t.tasks.length ? `hôm nay có ${left} bài.` : `còn ${left} bài nữa là xong.`)),
       el("h1", {}, h), sub && el("p", { class: "sub" }, sub), el("p", { style: "font-weight:600" }, `${SKILL[next.skill]}, ${next.minutes} phút`),
       el("div", { class: "row" }, learn(next, "btn"), el("button", { class: "btn line", type: "button", onclick: act(async () => { await setDone(next, true); toast("Đã đánh dấu xong."); refresh(); }) }, "Đã học xong"))),
-      el("div", { class: "pic" }, illus(next.skill)));
+      photo(next.skill === "mixed" ? "rest" : next.skill));
   } else {
     const off = !t.tasks.length;
     hero = el("section", { class: "hero vocab" }, el("div", { class: "say" }, el("p", {}, hi + (off ? "hôm nay không có bài trong lộ trình." : "bạn đã học xong hết bài.")),
       el("h1", {}, off ? "Nghỉ, hoặc học bù" : "Hôm nay hoàn thành!"), el("p", { class: "sub" }, t.dueWords ? `Còn ${t.dueWords} từ đến hạn ôn, chỉ mất vài phút.` : "Không còn từ nào cần ôn. Nghỉ ngơi nhé."),
-      el("div", { class: "row" }, el("a", { class: "btn", href: t.dueWords ? "#/tu-vung/on-the" : "#/lo-trinh" }, t.dueWords ? "Ôn từ" : "Xem lộ trình"))), el("div", { class: "pic" }, illus(off ? "rest" : "win")));
+      el("div", { class: "row" }, el("a", { class: "btn", href: t.dueWords ? "#/tu-vung/on-the" : "#/lo-trinh" }, t.dueWords ? "Ôn từ" : "Xem lộ trình"))), photo(off ? "rest" : "win"));
   }
   const goal = t.settings.daily_goal_minutes, mile = MILES.find(([d]) => d >= t.day), pc = Math.min(100, (t.minutesToday / goal) * 100);
   return el("div", { class: "wrap" }, hero,
